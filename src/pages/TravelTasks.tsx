@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Plus, Trash2, Check, RotateCcw, Calendar } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Trash2, Check, RotateCcw, Calendar, BookOpen } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { useAppStore } from '@/store/useAppStore';
 import { taskCategoryLabels, taskCategoryIcons, type TaskCategoryKey } from '@/types';
@@ -12,12 +13,15 @@ const categories: { key: TaskCategoryKey; color: string }[] = [
 ];
 
 export default function TravelTasks() {
-  const { activeDate, getTasksByDate, addTask, toggleTask, deleteTask, setActiveDate, resetDailyTasks } = useAppStore();
+  const navigate = useNavigate();
+  const { activeDate, getTasksByDate, addTask, toggleTask, deleteTask, setActiveDate, resetDailyTasks, journals } = useAppStore();
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskCategory, setNewTaskCategory] = useState<TaskCategoryKey>('photo');
   const [showCalendar, setShowCalendar] = useState(false);
   const [dateInput, setDateInput] = useState(activeDate);
+
+  const journalForDate = journals.find(j => j.date === activeDate);
 
   const tasks = getTasksByDate(activeDate);
 
@@ -140,6 +144,26 @@ export default function TravelTasks() {
                 太棒了！全部完成！
               </p>
             </div>
+          )}
+
+          {journalForDate && (
+            <button
+              onClick={() => navigate(`/journal/${journalForDate.id}`)}
+              className="mt-4 w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 transition-all duration-200 active:scale-[0.98]"
+            >
+              <div className="w-10 h-10 rounded-full bg-amber-200/60 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-amber-700" />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="hand-title text-sm text-amber-900">
+                  今日日记：{journalForDate.title || '无标题日记'}
+                </p>
+                <p className="text-xs text-amber-700/60">
+                  点击查看或编辑
+                </p>
+              </div>
+              <span className="text-amber-500 text-xl">→</span>
+            </button>
           )}
         </div>
 

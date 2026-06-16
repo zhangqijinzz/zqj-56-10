@@ -1,16 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Save, Image, Sticker, Trash2, X } from 'lucide-react';
+import { Save, Image, Sticker, Trash2, X, CheckCircle2 } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { useAppStore } from '@/store/useAppStore';
-import { stickerTypes, type StickerPlacement } from '@/types';
+import { stickerTypes, taskCategoryIcons, type StickerPlacement } from '@/types';
 
 export default function JournalEditor() {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = id && id !== 'new';
   
-  const { getJournalById, addJournal, updateJournal } = useAppStore();
+  const { getJournalById, addJournal, updateJournal, getTasksByDate } = useAppStore();
   const existingJournal = isEdit ? getJournalById(id!) : undefined;
 
   const [title, setTitle] = useState(existingJournal?.title || '');
@@ -19,6 +19,9 @@ export default function JournalEditor() {
   const [location, setLocation] = useState(existingJournal?.location || '');
   const [photos, setPhotos] = useState<string[]>(existingJournal?.photos || []);
   const [stickers, setStickers] = useState<StickerPlacement[]>(existingJournal?.stickers || []);
+
+  const tasksForDate = getTasksByDate(date);
+  const completedTasks = tasksForDate.filter(t => t.completed);
   
   const [showStickerPanel, setShowStickerPanel] = useState(false);
   const [selectedSticker, setSelectedSticker] = useState<string | null>(null);
@@ -210,6 +213,34 @@ export default function JournalEditor() {
               className="input-field"
             />
           </div>
+
+          {completedTasks.length > 0 && (
+            <div className="card-paper p-4 animate-fade-in">
+              <div className="flex items-center gap-2 mb-3">
+                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                <h4 className="hand-title text-base text-amber-900">
+                  今日已完成任务
+                </h4>
+                <span className="text-xs text-amber-700/60">
+                  ({completedTasks.length}项)
+                </span>
+              </div>
+              <div className="space-y-2">
+                {completedTasks.map((task) => (
+                  <div
+                    key={task.id}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50/70"
+                  >
+                    <span className="text-lg">{taskCategoryIcons[task.category]}</span>
+                    <span className="flex-1 text-sm text-emerald-800 line-through">
+                      {task.title}
+                    </span>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           
           <div>
             <label className="block text-sm font-medium text-amber-800 mb-2">地点</label>
